@@ -308,12 +308,6 @@ body {
     color: var(--text-muted);
 }
 
-#streamStatus {
-    font-size: 12px;
-    color: var(--text-muted);
-    word-break: break-all;
-}
-
 /* Mobile Drawer Overlay */
 #overlay {
     display: none;
@@ -417,7 +411,6 @@ body {
         <section id="epgContainer" aria-live="polite">
             <div id="epgNow">No channel selected</div>
             <div id="epgNext">Select a channel from the list to begin watching.</div>
-            <div id="streamStatus"></div>
         </section>
     </div>
 </main>
@@ -437,7 +430,6 @@ const channelsDiv = document.getElementById('channels');
 const searchInput = document.getElementById('search');
 const epgNowEl = document.getElementById('epgNow');
 const epgNextEl = document.getElementById('epgNext');
-const streamStatusEl = document.getElementById('streamStatus');
 
 let channels = [];
 let selectedIndex = -1;
@@ -472,14 +464,13 @@ menuBtn.addEventListener('click', () => {
 
 overlay.addEventListener('click', closeDrawer);
 
-/* Redirect / session tracking */
+/* Redirect / session tracking (kept internal without exposing URLs in the UI) */
 player.getNetworkingEngine().registerResponseFilter((type, response) => {
     if (type === shaka.net.NetworkingEngine.RequestType.MANIFEST) {
         const finalUrl = response.uri;
         const current = channels[selectedIndex];
         if (current && finalUrl) {
             current.url = finalUrl;
-            streamStatusEl.textContent = "Active manifest: " + finalUrl;
         }
     }
 });
@@ -491,7 +482,6 @@ player.addEventListener('error', async (event) => {
 
     if (event.detail.code === 1002 || event.detail.code === 3016) {
         current.url = current.originalUrl;
-        streamStatusEl.textContent = "Session refreshed — reconnecting...";
         await playChannel(selectedIndex, { keepDrawer: true });
     }
 });
@@ -499,12 +489,12 @@ player.addEventListener('error', async (event) => {
 /* Load playlist & EPG */
 async function loadPlaylist() {
     try {
-        streamStatusEl.textContent = "Loading playlist...";
         const res = await fetch(PLAYLIST_URL);
         const text = await res.text();
         parseM3U(text);
     } catch (err) {
-        streamStatusEl.textContent = "Failed to load playlist.";
+        epgNowEl.textContent = "Unable to load channels";
+        epgNextEl.textContent = "Please check your connection and try again.";
         console.error(err);
     }
 }
@@ -670,7 +660,6 @@ async function playChannel(index, options = {}) {
     }
 
     updateEPG(channel);
-    streamStatusEl.textContent = "Connecting to stream...";
 
     try {
         await player.unload();
@@ -684,9 +673,8 @@ async function playChannel(index, options = {}) {
         });
 
         await player.load(resolveStreamUrl(channel));
-        streamStatusEl.textContent = "Playing";
     } catch (err) {
-        streamStatusEl.textContent = "Unable to play stream.";
+        epgNextEl.textContent = `${channel.group ? `Category: ${channel.group} • ` : ""}Stream unavailable`;
         console.error("Playback error:", err);
     }
 }
