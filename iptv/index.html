@@ -3,84 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Premium IPTV</title>
+<title>TIRI PISO WIFI IPTV</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.6/shaka-player.compiled.js"></script>
 
 <style>
 :root {
-    --bg: #0f172a;
+    --bg: #0b1120;
     --bg-soft: #111827;
-    --panel: rgba(255,255,255,0.04);
-    --border: rgba(255,255,255,0.08);
+    --panel: rgba(17, 24, 39, 0.85);
+    --panel-hover: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.09);
     --accent: #7c3aed;
-    --accent-glow: rgba(124,58,237,0.6);
-    --text-muted: rgba(255,255,255,0.6);
+    --accent-2: #22d3ee;
+    --accent-glow: rgba(124, 58, 237, 0.45);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --radius-lg: 18px;
+    --radius-md: 12px;
 }
 
 * {
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    font-family: 'Inter', Arial, sans-serif;
-    background: radial-gradient(circle at top left, #1e293b, #0f172a 60%);
-    color: white;
+    padding: 0;
     min-height: 100dvh;
+    font-family: 'Inter', system-ui, -apple-system, Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.12), transparent 40%),
+        var(--bg);
+    color: var(--text-main);
+}
+
+body {
     display: flex;
 }
 
 /* Sidebar */
 #sidebar {
-    z-index: 100;
-    width: 300px;
-    backdrop-filter: blur(20px);
+    width: 310px;
+    flex-shrink: 0;
+    height: 100dvh;
     background: var(--panel);
+    backdrop-filter: blur(18px);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    transition: 0.3s ease;
-    height: 100vh;
-    height: 100dvh;
+    z-index: 120;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Search */
+.sidebar-header {
+    padding: 16px 16px 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
 #search {
-    margin: 15px;
-    padding: 12px 14px;
-    border-radius: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border);
-    background: var(--bg-soft);
-    color: white;
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--text-main);
     font-size: 14px;
-    transition: 0.2s;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-header {
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    background: linear-gradient(90deg, #1a1f3c, #0f172a);
+#search::placeholder {
+    color: var(--text-muted);
 }
 
 #search:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-glow);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-/* Channels */
+/* Channel List */
 #channels {
     flex: 1;
     overflow-y: auto;
-    padding: 5px 10px 20px 10px;
+    padding: 10px 12px 24px;
+}
+
+#channels::-webkit-scrollbar {
+    width: 6px;
+}
+
+#channels::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
 }
 
 .group-title {
-    padding: 10px 8px;
+    padding: 14px 8px 6px;
     font-size: 11px;
-    letter-spacing: 1px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     color: var(--text-muted);
     text-transform: uppercase;
 }
@@ -88,204 +120,266 @@ header {
 .channel {
     display: flex;
     align-items: center;
-    padding: 10px;
-    border-radius: 12px;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: 0.25s ease;
     margin-bottom: 4px;
+    border: 1px solid transparent;
+    transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
 .channel:hover {
-    background: rgba(255,255,255,0.05);
-    transform: translateX(3px);
+    background: var(--panel-hover);
+    transform: translateX(2px);
 }
 
 .channel.active {
-    background: var(--accent);
-    box-shadow: 0 0 15px var(--accent-glow);
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.85), rgba(109, 40, 217, 0.75));
+    border-color: rgba(196, 181, 253, 0.35);
+    box-shadow: 0 6px 20px var(--accent-glow);
 }
 
-.channel img {
+.channel-logo {
     width: 38px;
     height: 38px;
+    flex-shrink: 0;
     object-fit: contain;
-    margin-right: 12px;
     border-radius: 8px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.06);
     padding: 4px;
 }
 
-.channel span {
-    font-size: 14px;
+.channel-logo-fallback {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: rgba(124, 58, 237, 0.22);
+    color: #ddd6fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
 }
 
-/* Main */
+.channel-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.empty-state {
+    padding: 28px 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Main Area */
 #main {
     flex: 1;
+    min-width: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 24px 28px 36px;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 0px;
-}
-
-/* Modern Video Card */
-.video-wrapper {
-    width: 100%;
-    max-width: 1000px;
-    aspect-ratio: 16 / 9;
-    background: black;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow:
-        0 25px 60px rgba(0,0,0,0.6),
-        0 0 40px rgba(124,58,237,0.2);
-    transition: 0.3s ease;
-    position: relative;
-}
-
-.custom-controls {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
-    display: flex;
-    gap: 10px;
-}
-
-.custom-controls button {
-    width: 45px;
-    height: 45px;
-    border-radius: 12px;
-    border: none;
-    background: rgba(0,0,0,0.6);
-    color: white;
-    font-size: 18px;
-    cursor: pointer;
-    backdrop-filter: blur(10px);
-    transition: 0.2s;
-}
-
-.custom-controls button:hover {
-    background: rgba(255,255,255,0.2);
-}
-
-.video-wrapper:hover {
-    transform: scale(1.01);
-}
-
-.video-wrapper video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-/* Menu Button */
-#menuBtn {
-    position: absolute;   /* 👈 change from fixed */
-    left: 5px;
-    top: 30px;
-    transform: translateY(-50%);
-    z-index: 10;
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
 }
 
 .player-container {
     width: 100%;
-    max-width: 1000px;
+    max-width: 1040px;
     display: flex;
     flex-direction: column;
+    gap: 16px;
+}
+
+.mobile-topbar {
+    display: none;
     align-items: center;
+    gap: 12px;
+}
+
+#menuBtn {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+#menuBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--accent);
 }
 
 .app-title {
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 20px;
-    letter-spacing: 1px;
-    background: linear-gradient(90deg, #7c3aed, #22d3ee);
+    margin: 0;
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #a78bfa, var(--accent-2));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-align: center;
 }
 
-
-/* Overlay */
-#overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(5px);
-    z-index: 90;
+/* Video Stage */
+.video-wrapper {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(124, 58, 237, 0.16);
 }
 
-#epgContainer {
-    margin-top: 20px;
-    padding: 15px;
-    background: #111827;
-    border-radius: 12px;
+.video-wrapper video {
     width: 100%;
-    max-width: 1100px;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.custom-controls {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+}
+
+.custom-controls button {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text-main);
+    font-size: 17px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, transform 0.15s;
+}
+
+.custom-controls button:hover {
+    background: rgba(124, 58, 237, 0.75);
+    transform: translateY(-1px);
+}
+
+/* EPG & Info Card */
+#epgContainer {
+    padding: 16px 18px;
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 #epgNow {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 5px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
 }
 
 #epgNext {
     font-size: 14px;
-    opacity: 0.8;
+    color: var(--text-muted);
 }
 
+#streamStatus {
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: break-all;
+}
 
-/* Mobile */
+/* Mobile Drawer Overlay */
+#overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+}
+
+#overlay.active {
+    display: block;
+}
+
+/* Mobile Layout */
 @media (max-width: 900px) {
-
     body {
-        display: flex;
         flex-direction: column;
-    }
-
-    header {
-        flex-shrink: 0;
-    }
-
-    #main {
-        flex: 1;
-        padding: 0;
-        align-items: flex-start;
-    }
-
-    .video-wrapper {
-        width: 100%;
-        max-width:100%;
-        border-radius: 0;
-        aspect-ratio: 16 / 9;
     }
 
     #sidebar {
         position: fixed;
-        width: 280px;
-        height: 100%;
-        left: -280px;
         top: 0;
-        transition: 0.3s;
-        z-index: 150;
+        left: 0;
+        width: min(84vw, 310px);
+        height: 100dvh;
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
     }
 
     #sidebar.active {
-        left: 0;
+        transform: translateX(0);
     }
 
-    #menuBtn {
-        display: block;
+    #main {
+        height: auto;
+        min-height: 100dvh;
+        padding: 12px 14px 28px;
     }
 
-    #overlay.active {
-        display: block;
+    .player-container {
+        gap: 12px;
+    }
+
+    .mobile-topbar {
+        display: flex;
+    }
+
+    .app-title {
+        font-size: 18px;
+        text-align: left;
+    }
+
+    .video-wrapper {
+        border-radius: 14px;
+    }
+
+    .custom-controls button {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    #epgContainer {
+        padding: 14px;
+        border-radius: 14px;
     }
 }
 </style>
@@ -293,32 +387,40 @@ header {
 
 <body>
 
-<button id="menuBtn">☰</button>
 <div id="overlay"></div>
 
-<div id="sidebar">
-    <input type="text" id="search" placeholder="Search channels...">
+<aside id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-brand">Channels</div>
+        <input type="search" id="search" placeholder="Search channels...">
+    </div>
     <div id="channels"></div>
-</div>
+</aside>
 
-<div id="main">
+<main id="main">
     <div class="player-container">
-        <h1 class="app-title">TIRI PISO WIFI IPTV</h1>
+        <div class="mobile-topbar">
+            <button id="menuBtn" type="button" aria-label="Toggle channel list">☰</button>
+            <h1 class="app-title">TIRI PISO WIFI IPTV</h1>
+        </div>
+
+        <h1 class="app-title desktop-title">TIRI PISO WIFI IPTV</h1>
 
         <div class="video-wrapper">
             <video id="video" autoplay muted playsinline></video>
             <div class="custom-controls">
-                <button id="muteBtn">🔊</button>
-                <button id="fullscreenBtn">⛶</button>
+                <button id="muteBtn" type="button" title="Toggle Mute" aria-label="Toggle Mute">🔇</button>
+                <button id="fullscreenBtn" type="button" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">⛶</button>
             </div>
         </div>
-        <div id="epgContainer">
-            <div id="epgNow"></div>
-            <div id="epgNext"></div>
-        </div>
-    </div>
-</div>
 
+        <section id="epgContainer" aria-live="polite">
+            <div id="epgNow">No channel selected</div>
+            <div id="epgNext">Select a channel from the list to begin watching.</div>
+            <div id="streamStatus"></div>
+        </section>
+    </div>
+</main>
 
 <script>
 const PLAYLIST_URL = "https://premiumiptv.tiri-piso-wifi.workers.dev/playlist?token=mysecret123";
@@ -333,105 +435,106 @@ const overlay = document.getElementById('overlay');
 const menuBtn = document.getElementById('menuBtn');
 const channelsDiv = document.getElementById('channels');
 const searchInput = document.getElementById('search');
+const epgNowEl = document.getElementById('epgNow');
+const epgNextEl = document.getElementById('epgNext');
+const streamStatusEl = document.getElementById('streamStatus');
 
 let channels = [];
-let selectedIndex = 0;
+let selectedIndex = -1;
 
-/* =========================================
-   🔥 REDIRECT DETECTION (SESSION UPDATE)
-========================================= */
-player.getNetworkingEngine().registerResponseFilter((type, response) => {
+/* Hide duplicate desktop title on mobile */
+function syncTitleVisibility() {
+    const desktopTitle = document.querySelector('.desktop-title');
+    if (!desktopTitle) return;
+    desktopTitle.style.display = window.innerWidth <= 900 ? 'none' : 'block';
+}
+syncTitleVisibility();
+window.addEventListener('resize', syncTitleVisibility);
 
-    if (type === shaka.net.NetworkingEngine.RequestType.MANIFEST) {
-
-        const finalUrl = response.uri;
-
-        console.log("Original URL:", channels[selectedIndex]?.originalUrl);
-        console.log("Redirected URL:", finalUrl);
-
-        // Show on screen (optional)
-        document.getElementById("epgNext").textContent =
-            "Redirected URL: " + finalUrl;
-
-        if (channels[selectedIndex] && finalUrl) {
-            channels[selectedIndex].url = finalUrl;
-        }
-    }
-
-});
-
-/* =========================================
-   🔥 AUTO RECOVER IF SESSION EXPIRES
-========================================= */
-player.addEventListener('error', async (event) => {
-
-    const current = channels[selectedIndex];
-    if (!current) return;
-
-    console.log("Player error:", event.detail);
-
-    // 1002 = network error
-    // 3016 = forbidden
-    if (event.detail.code === 1002 || event.detail.code === 3016) {
-
-        console.log("Session expired → Reverting to original URL");
-
-        current.url = current.originalUrl; // reset
-
-        await playChannel(selectedIndex);
-    }
-
-});
-
-/* =========================================
-   MENU
-========================================= */
-menuBtn.onclick = () => {
-    sidebar.classList.toggle('active');
-    overlay.classList.toggle('active');
-};
-
-overlay.onclick = () => {
-    sidebar.classList.remove('active');
-    overlay.classList.remove('active');
-};
-
-/* =========================================
-   LOAD PLAYLIST
-========================================= */
-async function loadPlaylist() {
-    const res = await fetch(PLAYLIST_URL);
-    const text = await res.text();
-    parseM3U(text);
+/* Drawer helpers */
+function openDrawer() {
+    sidebar.classList.add('active');
+    overlay.classList.add('active');
 }
 
-/* =========================================
-   LOAD EPG
-========================================= */
+function closeDrawer() {
+    sidebar.classList.remove('active');
+    overlay.classList.remove('active');
+}
+
+menuBtn.addEventListener('click', () => {
+    if (sidebar.classList.contains('active')) {
+        closeDrawer();
+    } else {
+        openDrawer();
+    }
+});
+
+overlay.addEventListener('click', closeDrawer);
+
+/* Redirect / session tracking */
+player.getNetworkingEngine().registerResponseFilter((type, response) => {
+    if (type === shaka.net.NetworkingEngine.RequestType.MANIFEST) {
+        const finalUrl = response.uri;
+        const current = channels[selectedIndex];
+        if (current && finalUrl) {
+            current.url = finalUrl;
+            streamStatusEl.textContent = "Active manifest: " + finalUrl;
+        }
+    }
+});
+
+/* Auto-recover on expired session */
+player.addEventListener('error', async (event) => {
+    const current = channels[selectedIndex];
+    if (!current || !event.detail) return;
+
+    if (event.detail.code === 1002 || event.detail.code === 3016) {
+        current.url = current.originalUrl;
+        streamStatusEl.textContent = "Session refreshed — reconnecting...";
+        await playChannel(selectedIndex, { keepDrawer: true });
+    }
+});
+
+/* Load playlist & EPG */
+async function loadPlaylist() {
+    try {
+        streamStatusEl.textContent = "Loading playlist...";
+        const res = await fetch(PLAYLIST_URL);
+        const text = await res.text();
+        parseM3U(text);
+    } catch (err) {
+        streamStatusEl.textContent = "Failed to load playlist.";
+        console.error(err);
+    }
+}
+
 async function loadEPG() {
-    const res = await fetch(EPG_URL);
-    const text = await res.text();
-    const parser = new DOMParser();
-    epgData = parser.parseFromString(text, "text/xml");
+    try {
+        const res = await fetch(EPG_URL);
+        const text = await res.text();
+        const parser = new DOMParser();
+        epgData = parser.parseFromString(text, "text/xml");
+    } catch (err) {
+        console.warn("EPG load failed:", err);
+    }
 }
 
 loadEPG();
 
-/* =========================================
-   PARSE M3U
-========================================= */
+/* Parse M3U */
 function parseM3U(data) {
-
+    channels = [];
     const lines = data.split('\n');
     let currentChannel = null;
 
-    lines.forEach(line => {
-
-        line = line.trim();
+    lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
 
         if (line.startsWith('#EXTINF')) {
-
-            const name = line.split(',')[1] || "Channel";
+            const commaIdx = line.indexOf(',');
+            const name = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "Channel";
             const groupMatch = line.match(/group-title="(.*?)"/);
             const logoMatch = line.match(/tvg-logo="(.*?)"/);
             const idMatch = line.match(/tvg-id="(.*?)"/);
@@ -451,67 +554,98 @@ function parseM3U(data) {
                 url: "",
                 originalUrl: ""
             };
-        }
-
-        else if (line.includes('license_key') && currentChannel) {
-            const keys = line.split('=')[1].split(':');
-            currentChannel.keyId = keys[0];
-            currentChannel.key = keys[1];
-        }
-
-        else if (line && !line.startsWith('#') && currentChannel) {
+        } else if (line.includes('license_key') && currentChannel) {
+            const eqIndex = line.indexOf('=');
+            if (eqIndex !== -1) {
+                const rawKey = line.slice(eqIndex + 1).trim();
+                const [keyId, key] = rawKey.split(':');
+                currentChannel.keyId = (keyId || "").trim();
+                currentChannel.key = (key || "").trim();
+            }
+        } else if (!line.startsWith('#') && currentChannel) {
             currentChannel.url = line;
             currentChannel.originalUrl = line;
             channels.push(currentChannel);
             currentChannel = null;
         }
-
     });
 
-    renderChannels();
+    renderChannels(searchInput.value);
 
     if (channels.length > 0) {
-        setTimeout(() => playChannel(0), 300);
+        playChannel(0, { keepDrawer: true });
+    } else {
+        channelsDiv.innerHTML = `<div class="empty-state">No channels available.</div>`;
     }
 }
 
-/* =========================================
-   RENDER CHANNELS
-========================================= */
+/* Render Channels */
 function renderChannels(filter = "") {
-
     channelsDiv.innerHTML = "";
     let lastGroup = "";
 
-    const filtered = channels.filter(c =>
-        c.name.toLowerCase().includes(filter.toLowerCase())
-    );
+    const query = filter.trim().toLowerCase();
+    const filtered = channels
+        .map((channel, index) => ({ channel, index }))
+        .filter(({ channel }) =>
+            !query ||
+            channel.name.toLowerCase().includes(query) ||
+            channel.group.toLowerCase().includes(query)
+        );
 
-    filtered.forEach((c) => {
+    if (filtered.length === 0) {
+        channelsDiv.innerHTML = `<div class="empty-state">No matching channels found.</div>`;
+        return;
+    }
 
-        if (c.group !== lastGroup) {
-            let groupTitle = document.createElement('div');
+    filtered.forEach(({ channel, index }) => {
+        if (channel.group !== lastGroup) {
+            const groupTitle = document.createElement('div');
             groupTitle.className = "group-title";
-            groupTitle.innerText = c.group;
+            groupTitle.textContent = channel.group;
             channelsDiv.appendChild(groupTitle);
-            lastGroup = c.group;
+            lastGroup = channel.group;
         }
 
-        let div = document.createElement('div');
-        div.className = "channel";
-        div.innerHTML = `
-            ${c.logo ? `<img src="${c.logo}">` : ""}
-            <span>${c.name}</span>
-        `;
+        const item = document.createElement('div');
+        item.className = "channel" + (index === selectedIndex ? " active" : "");
+        item.dataset.index = index;
 
-        div.onclick = () => playChannelByObject(c);
-        channelsDiv.appendChild(div);
+        if (channel.logo) {
+            const img = document.createElement('img');
+            img.className = "channel-logo";
+            img.src = channel.logo;
+            img.alt = channel.name;
+            img.loading = "lazy";
+            img.onerror = () => img.replaceWith(createFallbackBadge(channel.name));
+            item.appendChild(img);
+        } else {
+            item.appendChild(createFallbackBadge(channel.name));
+        }
+
+        const label = document.createElement('span');
+        label.className = "channel-name";
+        label.textContent = channel.name;
+        item.appendChild(label);
+
+        item.addEventListener('click', () => playChannel(index));
+        channelsDiv.appendChild(item);
     });
 }
 
-/* =========================================
-   RESOLVE STREAM URL
-========================================= */
+function createFallbackBadge(name) {
+    const badge = document.createElement('div');
+    badge.className = "channel-logo-fallback";
+    badge.textContent = name.slice(0, 2).toUpperCase();
+    return badge;
+}
+
+function highlightActiveChannel() {
+    document.querySelectorAll('.channel').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.index) === selectedIndex);
+    });
+}
+
 function resolveStreamUrl(channel) {
     if (channel.url.startsWith("http://")) {
         const encoded = encodeURIComponent(channel.url);
@@ -519,88 +653,71 @@ function resolveStreamUrl(channel) {
     }
     return channel.url;
 }
-/* =========================================
-   PLAY CHANNEL
-========================================= */
-async function playChannelByObject(channel) {
 
-    selectedIndex = channels.indexOf(channel);
+function updateEPG(channel) {
+    epgNowEl.textContent = `Now Playing: ${channel.name}`;
+    epgNextEl.textContent = channel.group ? `Category: ${channel.group}` : "";
+}
 
-    document.querySelectorAll('.channel').forEach(el => el.classList.remove('active'));
+async function playChannel(index, options = {}) {
+    if (!channels[index]) return;
+    selectedIndex = index;
+    const channel = channels[index];
 
-    await player.unload();
-
-    player.configure({
-        drm: {
-            clearKeys: channel.keyId ? {
-                [channel.keyId]: channel.key
-            } : {}
-        }
-    });
-
-    await player.load(resolveStreamUrl(channel));
+    highlightActiveChannel();
+    if (!options.keepDrawer && window.innerWidth <= 900) {
+        closeDrawer();
+    }
 
     updateEPG(channel);
+    streamStatusEl.textContent = "Connecting to stream...";
+
+    try {
+        await player.unload();
+
+        player.configure({
+            drm: {
+                clearKeys: channel.keyId && channel.key ? {
+                    [channel.keyId]: channel.key
+                } : {}
+            }
+        });
+
+        await player.load(resolveStreamUrl(channel));
+        streamStatusEl.textContent = "Playing";
+    } catch (err) {
+        streamStatusEl.textContent = "Unable to play stream.";
+        console.error("Playback error:", err);
+    }
 }
 
-async function playChannel(index) {
-
-    selectedIndex = index;
-    const c = channels[index];
-
-    document.querySelectorAll('.channel').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.channel')[index]?.classList.add('active');
-
-    sidebar.classList.remove('active');
-    overlay.classList.remove('active');
-
-    await player.unload();
-
-    player.configure({
-        drm: {
-            clearKeys: c.keyId ? {
-                [c.keyId]: c.key
-            } : {}
-        }
-    });
-
-    await player.load(resolveStreamUrl(c));
-
-    updateEPG(c);
-}
-
-/* =========================================
-   SEARCH
-========================================= */
+/* Search & Keyboard Controls */
 searchInput.addEventListener("input", e => {
     renderChannels(e.target.value);
 });
 
-/* =========================================
-   KEYBOARD NAVIGATION
-========================================= */
 document.addEventListener("keydown", e => {
+    if (document.activeElement === searchInput) return;
+    if (channels.length === 0) return;
 
     if (e.key === "ArrowDown") {
-        selectedIndex = (selectedIndex + 1) % channels.length;
-        playChannel(selectedIndex);
+        e.preventDefault();
+        const next = (selectedIndex + 1) % channels.length;
+        playChannel(next, { keepDrawer: true });
+    } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = (selectedIndex - 1 + channels.length) % channels.length;
+        playChannel(prev, { keepDrawer: true });
+    } else if (e.key === "Escape") {
+        closeDrawer();
     }
-
-    if (e.key === "ArrowUp") {
-        selectedIndex = (selectedIndex - 1 + channels.length) % channels.length;
-        playChannel(selectedIndex);
-    }
-
 });
 
-loadPlaylist();
-
-/* =========================================
-   CONTROLS
-========================================= */
+/* Player Controls */
 const muteBtn = document.getElementById("muteBtn");
 const fullscreenBtn = document.getElementById("fullscreenBtn");
 
+muteBtn.textContent = video.muted ? "🔇" : "🔊";
 muteBtn.addEventListener("click", () => {
     video.muted = !video.muted;
     muteBtn.textContent = video.muted ? "🔇" : "🔊";
@@ -608,71 +725,14 @@ muteBtn.addEventListener("click", () => {
 
 fullscreenBtn.addEventListener("click", () => {
     const wrapper = document.querySelector(".video-wrapper");
-
     if (!document.fullscreenElement) {
-        wrapper.requestFullscreen();
+        wrapper.requestFullscreen?.();
     } else {
-        document.exitFullscreen();
+        document.exitFullscreen?.();
     }
 });
+
+loadPlaylist();
 </script>
-
-
-
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
