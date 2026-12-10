@@ -278,6 +278,21 @@ body {
     display: flex;
     gap: 8px;
     z-index: 5;
+    opacity: 1;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.custom-controls.controls-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+}
+
+.video-wrapper:hover .custom-controls,
+.video-wrapper:focus-within .custom-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
 }
 
 .custom-controls button {
@@ -458,9 +473,43 @@ const channelsDiv = document.getElementById('channels');
 const searchInput = document.getElementById('search');
 const epgNowEl = document.getElementById('epgNow');
 const epgNextEl = document.getElementById('epgNext');
+const videoWrapper = document.querySelector('.video-wrapper');
+const customControls = document.querySelector('.custom-controls');
 
 let channels = [];
 let selectedIndex = -1;
+let hideControlsTimer = null;
+
+/* Auto-hide player controls after inactivity */
+function showControls(autoHide = true) {
+    customControls.classList.remove('controls-hidden');
+    if (hideControlsTimer) {
+        clearTimeout(hideControlsTimer);
+        hideControlsTimer = null;
+    }
+    if (autoHide && !video.paused) {
+        hideControlsTimer = setTimeout(() => {
+            if (!videoWrapper.matches(':hover') && !videoWrapper.matches(':focus-within')) {
+                customControls.classList.add('controls-hidden');
+            }
+        }, 2500);
+    }
+}
+
+videoWrapper.addEventListener('pointermove', () => showControls(true));
+videoWrapper.addEventListener('pointerdown', () => showControls(true));
+videoWrapper.addEventListener('mouseleave', () => {
+    if (!video.paused) {
+        hideControlsTimer = setTimeout(() => {
+            if (!videoWrapper.matches(':focus-within')) {
+                customControls.classList.add('controls-hidden');
+            }
+        }, 800);
+    }
+});
+video.addEventListener('play', () => showControls(true));
+video.addEventListener('pause', () => showControls(false));
+showControls(true);
 
 /* Hide duplicate desktop title on mobile */
 function syncTitleVisibility() {
@@ -701,6 +750,7 @@ async function playChannel(index, options = {}) {
         });
 
         await player.load(resolveStreamUrl(channel));
+        showControls(true);
     } catch (err) {
         epgNextEl.textContent = `${channel.group ? `Category: ${channel.group} • ` : ""}Stream unavailable`;
         console.error("Playback error:", err);
@@ -737,15 +787,16 @@ muteBtn.textContent = video.muted ? "🔇" : "🔊";
 muteBtn.addEventListener("click", () => {
     video.muted = !video.muted;
     muteBtn.textContent = video.muted ? "🔇" : "🔊";
+    showControls(true);
 });
 
 fullscreenBtn.addEventListener("click", () => {
-    const wrapper = document.querySelector(".video-wrapper");
     if (!document.fullscreenElement) {
-        wrapper.requestFullscreen?.();
+        videoWrapper.requestFullscreen?.();
     } else {
         document.exitFullscreen?.();
     }
+    showControls(true);
 });
 
 loadPlaylist();
