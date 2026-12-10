@@ -603,6 +603,8 @@ const customControls = document.querySelector('.custom-controls');
 
 let channels = [];
 let selectedIndex = -1;
+let activeLoadToken = 0;
+let isLoadingChannel = false;
 let hideControlsTimer = null;
 
 function isMobileDrawerMode() {
@@ -685,8 +687,9 @@ player.getNetworkingEngine().registerResponseFilter((type, response) => {
     }
 });
 
-/* Auto-recover on expired session */
+/* Auto-recover on expired session only when idle on the active channel */
 player.addEventListener('error', async (event) => {
+    if (isLoadingChannel) return;
     const current = channels[selectedIndex];
     if (!current || !event.detail) return;
 
@@ -863,6 +866,8 @@ function updateEPG(channel) {
 
 async function playChannel(index, options = {}) {
     if (!channels[index]) return;
+    const loadToken = ++activeLoadToken;
+    isLoadingChannel = true;
     selectedIndex = index;
     const channel = channels[index];
 
@@ -875,6 +880,7 @@ async function playChannel(index, options = {}) {
 
     try {
         await player.unload();
+        if (loadToken !== activeLoadToken) return;
 
         player.configure({
             drm: {
@@ -885,10 +891,16 @@ async function playChannel(index, options = {}) {
         });
 
         await player.load(resolveStreamUrl(channel));
+        if (loadToken !== activeLoadToken) return;
         showControls(true);
     } catch (err) {
+        if (loadToken !== activeLoadToken) return;
         epgNextEl.textContent = `${channel.group ? `Category: ${channel.group} • ` : ""}Stream unavailable`;
         console.error("Playback error:", err);
+    } finally {
+        if (loadToken === activeLoadToken) {
+            isLoadingChannel = false;
+        }
     }
 }
 
