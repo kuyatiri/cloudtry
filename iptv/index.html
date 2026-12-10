@@ -880,8 +880,6 @@ async function playChannel(index, options = {}) {
 
     try {
         await player.unload();
-        video.removeAttribute('src');
-        video.load();
         if (loadToken !== activeLoadToken) return;
 
         player.configure({
