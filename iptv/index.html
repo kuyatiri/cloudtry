@@ -288,13 +288,6 @@ body {
     transform: translateY(4px);
 }
 
-.video-wrapper:hover .custom-controls,
-.video-wrapper:focus-within .custom-controls {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-}
-
 .custom-controls button {
     width: 40px;
     height: 40px;
@@ -480,35 +473,48 @@ let channels = [];
 let selectedIndex = -1;
 let hideControlsTimer = null;
 
-/* Auto-hide player controls after inactivity */
+/* Auto-hide player controls after inactivity on both mouse and touch */
 function showControls(autoHide = true) {
     customControls.classList.remove('controls-hidden');
     if (hideControlsTimer) {
         clearTimeout(hideControlsTimer);
         hideControlsTimer = null;
     }
-    if (autoHide && !video.paused) {
+    if (autoHide) {
         hideControlsTimer = setTimeout(() => {
-            if (!videoWrapper.matches(':hover') && !videoWrapper.matches(':focus-within')) {
-                customControls.classList.add('controls-hidden');
+            if (document.activeElement && customControls.contains(document.activeElement)) {
+                document.activeElement.blur();
             }
+            customControls.classList.add('controls-hidden');
         }, 2500);
     }
 }
 
-videoWrapper.addEventListener('pointermove', () => showControls(true));
-videoWrapper.addEventListener('pointerdown', () => showControls(true));
-videoWrapper.addEventListener('mouseleave', () => {
-    if (!video.paused) {
-        hideControlsTimer = setTimeout(() => {
-            if (!videoWrapper.matches(':focus-within')) {
-                customControls.classList.add('controls-hidden');
-            }
-        }, 800);
+videoWrapper.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+        showControls(true);
     }
 });
+
+videoWrapper.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        showControls(true);
+    }
+});
+
+videoWrapper.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+        if (hideControlsTimer) clearTimeout(hideControlsTimer);
+        hideControlsTimer = setTimeout(() => {
+            if (document.activeElement && customControls.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+            customControls.classList.add('controls-hidden');
+        }, 700);
+    }
+});
+
 video.addEventListener('play', () => showControls(true));
-video.addEventListener('pause', () => showControls(false));
 showControls(true);
 
 /* Hide duplicate desktop title on mobile */
