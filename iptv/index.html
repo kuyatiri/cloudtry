@@ -880,6 +880,8 @@ async function playChannel(index, options = {}) {
 
     try {
         await player.unload();
+        video.removeAttribute('src');
+        video.load();
         if (loadToken !== activeLoadToken) return;
 
         player.configure({
@@ -896,7 +898,7 @@ async function playChannel(index, options = {}) {
     } catch (err) {
         if (loadToken !== activeLoadToken) return;
         epgNextEl.textContent = `${channel.group ? `Category: ${channel.group} • ` : ""}Stream unavailable`;
-        console.error("Playback error:", err);
+        console.error("Playback error:", err?.code, err?.category, err);
     } finally {
         if (loadToken === activeLoadToken) {
             isLoadingChannel = false;
